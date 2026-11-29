@@ -1,0 +1,20 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>hyourindev</Author>
+    <Name>Himesama</Name>
+    <Punchline>The blue quests you can do right now, and the ones one step away.</Punchline>
+    <Description>Counts and lists the blue (feature unlock) quests at or under your level, limited to the expansion you are currently playing.
+Split into Unlocks, Jobs and Craft, with the quests that are still locked and what they are missing (for example a main scenario quest).
+Local only: no network code.</Description>
+    <RepoUrl>https://github.com/hyourindev/himesama</RepoUrl>
+    <Tags>quests;unlocks;blue quests;tracker</Tags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RootNamespace>Himesama</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+</Project>

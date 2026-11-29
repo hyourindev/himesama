@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Lumina.Data;
+using Lumina.Excel;
+using Lumina.Excel.Sheets;
+
+namespace Himesama;
+
+public enum Bucket
+{
+    Unlocks,
+    Jobs,
+    Craft,
+}
+
+/// <summary>One blue quest, read once from the game sheets.</summary>
+public sealed class BlueQuest
+{
+    public uint RowId;
+    public string Name = string.Empty;
+    public string Category = string.Empty;
+    public Bucket Bucket;
+    public byte Expansion;
+
+    public ushort Level;
+    public uint JobCategory;
+    public ushort Level1;
+    public uint JobCategory1;
+
+    public uint[] Previous = [];
+    public bool PreviousAny;
+    public uint[] Locks = [];
+    public bool LocksAny;
+    public uint[] Instances = [];
+    public bool InstancesAny;
+    public byte GrandCompany;
+    public byte Society;
+    public byte SocietyRank;
+    public string SocietyName = string.Empty;
+
+    public string Location = string.Empty;
+    public uint Territory;
+    public uint Map;
+    public float X;
+    public float Z;
+}
+
+/// <summary>Name and kind of any quest, for naming a missing prerequisite.</summary>
+public readonly record struct QuestInfo(string Name, bool IsMainScenario, byte Expansion);
+
+/// <summary>
+/// The static side: every blue quest (journal icon family 8, and 10 which shares the icon), which tab it belongs to,
+/// the main scenario quests (to tell the expansion being played) and which jobs each ClassJobCategory holds.
+/// </summary>
+public sealed class QuestCatalog
+{
+    private const uint MainScenarioIcon = 3;
+    private const uint FeatureIcon = 8;
+    private const uint QuasiQuestIcon = 10;
+    private const uint ClassJobSection = 6;
+    private const uint SeasonalCategory = 97;
+    private const uint SocietySectionA = 4;
+    private const uint SocietySectionB = 5;
+
+    // JournalCategory rows of the "Class & Job Quests" section that belong to crafters and gatherers:
+    // Disciple of the Hand, Disciple of the Land, Crystalline Mean, Studium, Wachumeqimeqi.
+    private static readonly HashSet<uint> CraftCategories = [88, 89, 90, 91, 92];
+
+    public List<BlueQuest> Blue { get; } = [];
+    public Dictionary<uint, BlueQuest> BlueById { get; } = [];
+    public Dictionary<uint, QuestInfo> Info { get; } = [];
+    public List<(uint RowId, byte Expansion, uint[] Previous, bool PreviousAny)> MainScenario { get; } = [];
+    public string[] ExpansionNames { get; private set; } = [];
+    public Dictionary<uint, string> InstanceNames { get; } = [];
+
+    /// <summary>ClassJobCategory row -> the exp array indexes of its jobs (what the level lookup needs).</summary>
+    private readonly Dictionary<uint, int[]> categoryExpIndexes = [];
+    private readonly HashSet<uint> craftOnlyCategories = [];
+    private readonly Dictionary<uint, bool> jobIsCraft = [];
+
+    public int[] ExpIndexesOf(uint jobCategory) =>
+        this.categoryExpIndexes.TryGetValue(jobCategory, out var indexes) ? indexes : [];
+
+    public static QuestCatalog Load(ExcelModule excel, Language language)
+    {
+        var catalog = new QuestCatalog();
+        catalog.ReadJobs(excel, language);
+        catalog.ExpansionNames = excel.GetSheet<ExVersion>(language).Select(e => e.Name.ExtractText()).ToArray();
+
+        var quests = excel.GetSheet<Quest>(language);
+        foreach (var quest in quests)
+        {
+            if (quest.Name.IsEmpty)
+            {
+                continue;
+            }
+
+            var icon = quest.EventIconType.RowId;
+            var expansion = (byte)Math.Min(quest.Expansion.RowId, byte.MaxValue);
+            catalog.Info[quest.RowId] = new QuestInfo(Clean(quest.Name.ExtractText()), icon == MainScenarioIcon, expansion);
+
+            if (icon == MainScenarioIcon)
+            {
+                catalog.MainScenario.Add((quest.RowId, expansion, NonZero(quest.PreviousQuest), quest.PreviousQuestJoin == 2));
+                continue;
+            }
+
+            if (icon is not (FeatureIcon or QuasiQuestIcon) || quest.IsRepeatable || quest.Festival.RowId != 0)
+            {
+                continue;
+            }
+
+            var genre = quest.JournalGenre.ValueNullable;
+            var category = genre?.JournalCategory.ValueNullable;
+            if (category?.RowId == SeasonalCategory)
+            {
+                continue;
+            }
+
+            var entry = new BlueQuest
+            {
+                RowId = quest.RowId,
+                Name = Clean(quest.Name.ExtractText()),
+                Category = genre is { RowId: not 0 } g ? Clean(g.Name.ExtractText()) : string.Empty,
+                Expansion = expansion,
+                Level = quest.ClassJobLevel.Count > 0 ? quest.ClassJobLevel[0] : (ushort)0,
+                JobCategory = quest.ClassJobCategory0.RowId,
+                Level1 = quest.ClassJobLevel.Count > 1 ? quest.ClassJobLevel[1] : (ushort)0,
+                JobCategory1 = quest.ClassJobCategory1.RowId,
+                Previous = NonZero(quest.PreviousQuest),
+                PreviousAny = quest.PreviousQuestJoin == 2,
+                Locks = NonZero(quest.QuestLock),
+                LocksAny = quest.QuestLockJoin != 1,
+                Instances = quest.InstanceContent.Where(i => i.RowId != 0).Select(i => i.RowId).ToArray(),
+                InstancesAny = quest.InstanceContentJoin == 2,
+                GrandCompany = (byte)quest.GrandCompany.RowId,
+                Society = (byte)quest.BeastTribe.RowId,
+                SocietyRank = (byte)quest.BeastReputationRank.RowId,
+            };
+
+            // Allied society story quests are all filed under a genre called "Main Quests": the society's name says more.
+            if (category is { } society && society.JournalSection.RowId is SocietySectionA or SocietySectionB)
+            {
+                entry.Category = Clean(society.Name.ExtractText());
+            }
+
+            if (entry.Society != 0)
+            {
+                entry.SocietyName = Clean(quest.BeastTribe.ValueNullable?.Name.ExtractText() ?? string.Empty);
+            }
+
+            entry.Bucket = catalog.BucketOf(in quest, category);
+            ReadLocation(in quest, entry);
+            foreach (var instance in quest.InstanceContent)
+            {
+                if (instance.RowId != 0 && !catalog.InstanceNames.ContainsKey(instance.RowId))
+                {
+                    var name = instance.ValueNullable?.ContentFinderCondition.ValueNullable?.Name.ExtractText();
+                    catalog.InstanceNames[instance.RowId] = string.IsNullOrEmpty(name) ? $"Duty #{instance.RowId}" : Clean(name);
+                }
+            }
+
+            catalog.Blue.Add(entry);
+            catalog.BlueById[entry.RowId] = entry;
+        }
+
+        catalog.InheritBuckets();
+        return catalog;
+    }
+
+    private Bucket BucketOf(in Quest quest, JournalCategory? category)
+    {
+        if (category is { } c && c.JournalSection.RowId == ClassJobSection)
+        {
+            return CraftCategories.Contains(c.RowId) ? Bucket.Craft : Bucket.Jobs;
+        }
+
+        if (quest.ClassJobUnlock.RowId != 0 && this.jobIsCraft.TryGetValue(quest.ClassJobUnlock.RowId, out var craft))
+        {
+            return craft ? Bucket.Craft : Bucket.Jobs;
+        }
+
+        return this.craftOnlyCategories.Contains(quest.ClassJobCategory0.RowId) ? Bucket.Craft : Bucket.Unlocks;
+    }
+
+    /// <summary>
+    /// A quest filed nowhere in the journal ("So You Want to Be a Carpenter") follows the class quest it leads to.
+    /// </summary>
+    private void InheritBuckets()
+    {
+        foreach (var quest in this.Blue)
+        {
+            if (quest.Bucket == Bucket.Unlocks)
+            {
+                continue;
+            }
+
+            foreach (var previous in quest.Previous)
+            {
+                if (this.BlueById.TryGetValue(previous, out var lead) && lead is { Bucket: Bucket.Unlocks, Category.Length: 0 })
+                {
+                    lead.Bucket = quest.Bucket;
+                }
+            }
+        }
+    }
+
+    private void ReadJobs(ExcelModule excel, Language language)
+    {
+        var jobs = excel.GetSheet<ClassJob>(language).Where(j => j.RowId != 0 && !j.Abbreviation.IsEmpty).ToList();
+        foreach (var job in jobs)
+        {
+            this.jobIsCraft[job.RowId] = IsCraft(in job);
+        }
+
+        // ClassJobCategory: column 0 is the name, column 1 + n is "job n belongs".
+        var categories = excel.GetSheet<RawRow>(language, "ClassJobCategory");
+        foreach (var row in categories)
+        {
+            var indexes = new HashSet<int>();
+            var any = false;
+            var allCraft = true;
+            foreach (var job in jobs)
+            {
+                var column = (int)job.RowId + 1;
+                if (column >= row.Columns.Count || !row.ReadBoolColumn(column))
+                {
+                    continue;
+                }
+
+                any = true;
+                allCraft &= this.jobIsCraft[job.RowId];
+                if (job.ExpArrayIndex >= 0)
+                {
+                    indexes.Add(job.ExpArrayIndex);
+                }
+            }
+
+            this.categoryExpIndexes[row.RowId] = [.. indexes];
+            if (any && allCraft)
+            {
+                this.craftOnlyCategories.Add(row.RowId);
+            }
+        }
+    }
+
+    private static bool IsCraft(in ClassJob job) => job.ClassJobCategory.RowId is 32 or 33;
+
+    private static void ReadLocation(in Quest quest, BlueQuest entry)
+    {
+        if (quest.IssuerLocation.RowId != 0 && quest.IssuerLocation.ValueNullable is { } level)
+        {
+            entry.Territory = level.Territory.RowId;
+            entry.Map = level.Map.RowId;
+            entry.X = level.X;
+            entry.Z = level.Z;
+            var place = level.Territory.ValueNullable?.PlaceName.ValueNullable?.Name.ExtractText();
+            if (!string.IsNullOrEmpty(place))
+            {
+                entry.Location = place;
+                return;
+            }
+        }
+
+        entry.Location = quest.PlaceName.ValueNullable?.Name.ExtractText() ?? string.Empty;
+    }
+
+    private static uint[] NonZero(Collection<RowRef<Quest>> refs) =>
+        refs.Where(r => r.RowId != 0).Select(r => r.RowId).Distinct().ToArray();
+
+    /// <summary>Quest names carry a private-use glyph in front (the journal icon); drop it.</summary>
+    private static string Clean(string text) =>
+        string.Concat(text.Where(c => c is < '' or > '')).Trim();
+}
