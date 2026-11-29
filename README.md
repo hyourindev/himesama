@@ -59,7 +59,21 @@ Everything is read from the game's own sheets at load, nothing is hard-coded per
 - the tab comes from the journal section ("Class & Job Quests") and from the classes the quest accepts;
 - the expansion being played is the highest one with a main scenario quest that is done, accepted or ready to accept.
 
-Inspired by [Tsukimichi](https://github.com/xenofei/Tsukimichi), which does far more; this is the short version.
+A few things no sheet records are kept in `Himesama/Data/curated.json`: quests removed from the game, prerequisites
+the sheet leaves out, and checks the game runs by script (a relic weapon equipped, a deep dungeon floor cleared).
+A quest behind a check the plugin cannot read is listed under **Needs unlock** with `(not checked)`.
+
+Also left out or held back, so the list matches what the game offers:
+
+- the intro and "Way of" quests of a class you already have (the one you started as never gets them);
+- another Grand Company's version of a quest, and quests above your Grand Company rank;
+- the other city's copy of a quest you can only do once (shown as one row with every place).
+
+## Credits
+
+Inspired by [Tsukimichi](https://github.com/xenofei/Tsukimichi) (MIT, Copyright (c) 2026 Michiru Tsukikage), which
+does far more; this is the short version. `curated.json` is reduced from Tsukimichi's hand-checked data files
+(`retired_quests.json`, `extra_prerequisites.json`, `game_gates.json`, `path_choices.json`).
 
 ## License
 

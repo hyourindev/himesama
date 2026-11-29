@@ -35,9 +35,20 @@ public sealed class BlueQuest
     public uint[] Instances = [];
     public bool InstancesAny;
     public byte GrandCompany;
+    public byte GrandCompanyRank;
     public byte Society;
     public byte SocietyRank;
     public string SocietyName = string.Empty;
+
+    /// <summary>Quests the game also wants done that the sheet does not list (curated).</summary>
+    public uint[] Extra = [];
+
+    /// <summary>A check the game runs that no sheet records; null for almost every quest.</summary>
+    public GameGate? Gate;
+
+    /// <summary>Exp array index of the class this quest hands out; -1 when it hands out none.</summary>
+    public int UnlocksClassIndex = -1;
+    public uint UnlocksJob;
 
     public string Location = string.Empty;
     public uint Territory;
@@ -62,6 +73,11 @@ public sealed class QuestCatalog
     private const uint SeasonalCategory = 97;
     private const uint SocietySectionA = 4;
     private const uint SocietySectionB = 5;
+    private const uint AllClasses = 1;
+    private const ushort TrackerPrerequisiteLevel = 50;
+
+    /// <summary>The issuer the game parks a removed quest on.</summary>
+    private const uint PlaceholderIssuer = 1034221;
 
     // JournalCategory rows of the "Class & Job Quests" section that belong to crafters and gatherers:
     // Disciple of the Hand, Disciple of the Land, Crystalline Mean, Studium, Wachumeqimeqi.
@@ -78,6 +94,7 @@ public sealed class QuestCatalog
     private readonly Dictionary<uint, int[]> categoryExpIndexes = [];
     private readonly HashSet<uint> craftOnlyCategories = [];
     private readonly Dictionary<uint, bool> jobIsCraft = [];
+    private readonly Dictionary<uint, int> baseClassIndex = [];
 
     public int[] ExpIndexesOf(uint jobCategory) =>
         this.categoryExpIndexes.TryGetValue(jobCategory, out var indexes) ? indexes : [];
@@ -85,6 +102,8 @@ public sealed class QuestCatalog
     public static QuestCatalog Load(ExcelModule excel, Language language)
     {
         var catalog = new QuestCatalog();
+        var curated = Curated.Load();
+        var retired = curated.Retired.ToHashSet();
         catalog.ReadJobs(excel, language);
         catalog.ExpansionNames = excel.GetSheet<ExVersion>(language).Select(e => e.Name.ExtractText()).ToArray();
 
@@ -111,6 +130,20 @@ public sealed class QuestCatalog
                 continue;
             }
 
+            // Removed from the game: the hidden flag (Lumina's Unknown12), the placeholder issuer, or the curated list.
+            if (quest.Unknown12 || quest.IssuerStart.RowId == PlaceholderIssuer || retired.Contains(quest.RowId))
+            {
+                continue;
+            }
+
+            // A hidden progress marker, not a quest: level 1, open to everyone, behind a level 50+ quest
+            // (the YoRHa, Resistance and Ishgardian Restoration phase rows).
+            if (quest.ClassJobLevel[0] <= 1 && quest.ClassJobCategory0.RowId == AllClasses && quest.JournalGenre.RowId == 0
+                && quest.PreviousQuest.Any(p => p.RowId != 0 && p.ValueNullable is { } lender && lender.ClassJobLevel[0] >= TrackerPrerequisiteLevel))
+            {
+                continue;
+            }
+
             var genre = quest.JournalGenre.ValueNullable;
             var category = genre?.JournalCategory.ValueNullable;
             if (category?.RowId == SeasonalCategory)
@@ -132,12 +165,23 @@ public sealed class QuestCatalog
                 PreviousAny = quest.PreviousQuestJoin == 2,
                 Locks = NonZero(quest.QuestLock),
                 LocksAny = quest.QuestLockJoin != 1,
-                Instances = quest.InstanceContent.Where(i => i.RowId != 0).Select(i => i.RowId).ToArray(),
+                // Only a quest that opens a duty of its own asks for another one cleared first; elsewhere this column
+                // names the duty the quest itself opens (For Keep's Sake -> Amdapor Keep).
+                Instances = quest.InstanceContentUnlock.RowId == 0 ? [] : quest.InstanceContent.Where(i => i.RowId != 0).Select(i => i.RowId).ToArray(),
                 InstancesAny = quest.InstanceContentJoin == 2,
                 GrandCompany = (byte)quest.GrandCompany.RowId,
+                GrandCompanyRank = (byte)quest.GrandCompanyRank.RowId,
                 Society = (byte)quest.BeastTribe.RowId,
                 SocietyRank = (byte)quest.BeastReputationRank.RowId,
+                Extra = curated.Extra.GetValueOrDefault(quest.RowId, []),
+                Gate = curated.Gates.GetValueOrDefault(quest.RowId),
+                UnlocksJob = quest.ClassJobUnlock.RowId,
             };
+
+            if (entry.GrandCompany == 0 && curated.Gc.TryGetValue(quest.RowId, out var company))
+            {
+                entry.GrandCompany = company;
+            }
 
             // Allied society story quests are all filed under a genre called "Main Quests": the society's name says more.
             if (category is { } society && society.JournalSection.RowId is SocietySectionA or SocietySectionB)
@@ -198,10 +242,36 @@ public sealed class QuestCatalog
 
             foreach (var previous in quest.Previous)
             {
-                if (this.BlueById.TryGetValue(previous, out var lead) && lead is { Bucket: Bucket.Unlocks, Category.Length: 0 })
+                if (!this.BlueById.TryGetValue(previous, out var lead) || lead.Category.Length != 0)
+                {
+                    continue;
+                }
+
+                if (lead.Bucket == Bucket.Unlocks)
                 {
                     lead.Bucket = quest.Bucket;
                 }
+
+                // "So You Want to Be a Carpenter" names no class itself; "Way of the Carpenter" after it does.
+                // The other way round for the combat classes: the intro names the class, the "Way of" does not.
+                if (lead.UnlocksJob == 0)
+                {
+                    lead.UnlocksJob = quest.UnlocksJob;
+                }
+                else if (quest.UnlocksJob == 0 && quest.Level <= 1)
+                {
+                    quest.UnlocksJob = lead.UnlocksJob;
+                }
+            }
+        }
+
+        // A class the character already has is never offered again: its intro and "Way of" quests stay undone for
+        // good on the class they started as. Only base classes: a job shares its class's level (Paladin, Gladiator).
+        foreach (var quest in this.Blue)
+        {
+            if (quest.UnlocksJob != 0 && this.baseClassIndex.TryGetValue(quest.UnlocksJob, out var index))
+            {
+                quest.UnlocksClassIndex = index;
             }
         }
     }
@@ -212,6 +282,10 @@ public sealed class QuestCatalog
         foreach (var job in jobs)
         {
             this.jobIsCraft[job.RowId] = IsCraft(in job);
+            if (job.ClassJobParent.RowId == job.RowId && job.ExpArrayIndex >= 0)
+            {
+                this.baseClassIndex[job.RowId] = job.ExpArrayIndex;
+            }
         }
 
         // ClassJobCategory: column 0 is the name, column 1 + n is "job n belongs".

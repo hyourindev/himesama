@@ -202,7 +202,7 @@ public sealed class MainWindow : Window
             ImGui.TableNextColumn();
             ImGui.TextColored(Dim, quest.Category);
             ImGui.TableNextColumn();
-            ImGui.TextColored(Dim, quest.Location);
+            ImGui.TextColored(Dim, row.Where);
 
             if (locked)
             {
@@ -226,7 +226,7 @@ public sealed class MainWindow : Window
         const StringComparison cmp = StringComparison.OrdinalIgnoreCase;
         return row.Quest.Name.Contains(this.filter, cmp)
             || row.Quest.Category.Contains(this.filter, cmp)
-            || row.Quest.Location.Contains(this.filter, cmp)
+            || row.Where.Contains(this.filter, cmp)
             || row.Missing.Contains(this.filter, cmp);
     }
 

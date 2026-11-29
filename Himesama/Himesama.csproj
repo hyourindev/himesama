@@ -1,7 +1,7 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
   <PropertyGroup>
-    <Version>0.1.0.0</Version>
+    <Version>0.1.1.0</Version>
     <Author>hyourindev</Author>
     <Name>Himesama</Name>
     <Punchline>The blue quests you can do right now, and the ones one step away.</Punchline>
@@ -16,5 +16,9 @@ Local only: no network code.</Description>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data/curated.json" LogicalName="Himesama.curated.json" />
+  </ItemGroup>
 
 </Project>

@@ -1,0 +1,785 @@
+{
+ "note": "Hand-checked facts the game sheets do not hold. Taken from Tsukimichi (https://github.com/xenofei/Tsukimichi, MIT, Copyright (c) 2026 Michiru Tsukikage): retired_quests.json, extra_prerequisites.json, game_gates.json and path_choices.json, reduced to the fields Himesama reads. Himesama adds: Open and Inviting (69566) needs It Could Happen to You (65970), the quest that opens the Gold Saucer where it is given.",
+ "retired": [
+  66023,
+  66033,
+  66034,
+  66964,
+  66965,
+  67819,
+  68629,
+  68727
+ ],
+ "extra": {
+  "67001": [
+   66757,
+   66792,
+   66860,
+   66914,
+   67029
+  ],
+  "67002": [
+   66757,
+   66792,
+   66860,
+   66914,
+   67029
+  ],
+  "67003": [
+   66757,
+   66792,
+   66860,
+   66914,
+   67029
+  ],
+  "67253": [
+   67155
+  ],
+  "67598": [
+   67153
+  ],
+  "67599": [
+   67155
+  ],
+  "67624": [
+   67155
+  ],
+  "67793": [
+   67191
+  ],
+  "68136": [
+   68002
+  ],
+  "68144": [
+   68070
+  ],
+  "68158": [
+   68026
+  ],
+  "68160": [
+   68070
+  ],
+  "68434": [
+   68026
+  ],
+  "68440": [
+   68039
+  ],
+  "68448": [
+   68026
+  ],
+  "68450": [
+   68073
+  ],
+  "68455": [
+   67991
+  ],
+  "68488": [
+   68054
+  ],
+  "68510": [
+   68027
+  ],
+  "68511": [
+   68166
+  ],
+  "68574": [
+   68070
+  ],
+  "68623": [
+   65636
+  ],
+  "68764": [
+   68856
+  ],
+  "68770": [
+   68856
+  ],
+  "68773": [
+   68856
+  ],
+  "68774": [
+   69170
+  ],
+  "68776": [
+   68856
+  ],
+  "68777": [
+   69184
+  ],
+  "68778": [
+   69190
+  ],
+  "68782": [
+   68850
+  ],
+  "68783": [
+   68856
+  ],
+  "68789": [
+   67783
+  ],
+  "68790": [
+   68073
+  ],
+  "68800": [
+   67783
+  ],
+  "68806": [
+   68869
+  ],
+  "68807": [
+   69170
+  ],
+  "69165": [
+   68784,
+   68808,
+   68814,
+   69164
+  ],
+  "69191": [
+   67631
+  ],
+  "69222": [
+   68878
+  ],
+  "69522": [
+   67651,
+   67652,
+   67817,
+   67869,
+   67931,
+   69521
+  ],
+  "70535": [
+   70444
+  ],
+  "70544": [
+   70469
+  ],
+  "69566": [
+   65970
+  ]
+ },
+ "gates": {
+  "65742": {
+   "gate": "a relic weapon novus equipped",
+   "metBy": [],
+   "links": []
+  },
+  "65892": {
+   "gate": "a relic weapon nexus equipped",
+   "metBy": [],
+   "links": []
+  },
+  "65897": {
+   "gate": "a relic weapon nexus equipped",
+   "metBy": [],
+   "links": []
+  },
+  "66096": {
+   "gate": "a Zodiac weapon equipped",
+   "metBy": [],
+   "links": []
+  },
+  "66097": {
+   "gate": "a Zodiac weapon zeta (or its replica) equipped",
+   "metBy": [],
+   "links": []
+  },
+  "66971": {
+   "gate": "a relic weapon zenith equipped",
+   "metBy": [],
+   "links": []
+  },
+  "66972": {
+   "gate": "a relic weapon atma equipped",
+   "metBy": [],
+   "links": []
+  },
+  "66998": {
+   "gate": "a relic weapon animus equipped",
+   "metBy": [],
+   "links": []
+  },
+  "67000": {
+   "gate": "a relic weapon animus equipped",
+   "metBy": [],
+   "links": []
+  },
+  "67016": {
+   "gate": "the Dun Scaith raid unlocked",
+   "metBy": [
+    67909
+   ],
+   "links": []
+  },
+  "67086": {
+   "gate": "all seven Heavensward Lanner mounts",
+   "metBy": [],
+   "links": []
+  },
+  "67093": {
+   "gate": "floor 50 of the Palace of the Dead cleared",
+   "metBy": [
+    67923
+   ],
+   "links": [
+    320
+   ]
+  },
+  "67199": {
+   "gate": "My Little Chocobo done (the chocobo companion)",
+   "metBy": [
+    66236,
+    66237,
+    66238
+   ],
+   "links": [
+    17
+   ]
+  },
+  "67749": {
+   "gate": "an animated anima weapon equipped",
+   "metBy": [],
+   "links": []
+  },
+  "67750": {
+   "gate": "an awoken anima weapon equipped",
+   "metBy": [],
+   "links": []
+  },
+  "67820": {
+   "gate": "an anima-stage anima weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "67823": {
+   "gate": "a Zodiac weapon zeta replica equipped",
+   "metBy": [],
+   "links": []
+  },
+  "67864": {
+   "gate": "a hyperconductive anima weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "67915": {
+   "gate": "a reconditioned anima weapon equipped",
+   "metBy": [],
+   "links": []
+  },
+  "67923": {
+   "gate": "floor 50 of the Palace of the Dead cleared",
+   "metBy": [],
+   "links": [
+    320
+   ]
+  },
+  "67924": {
+   "gate": "floor 100 of the Palace of the Dead cleared",
+   "metBy": [],
+   "links": [
+    327
+   ]
+  },
+  "67932": {
+   "gate": "a sharpened anima weapon equipped",
+   "metBy": [],
+   "links": []
+  },
+  "67934": {
+   "gate": "a complete anima weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "67940": {
+   "gate": "a complete anima weapon equipped",
+   "metBy": [],
+   "links": []
+  },
+  "68148": {
+   "gate": "the Eureka Pagos story finished at elemental level 35",
+   "metBy": [],
+   "links": []
+  },
+  "68149": {
+   "gate": "the Eureka Pyros story finished at elemental level 50",
+   "metBy": [],
+   "links": []
+  },
+  "68478": {
+   "gate": "the Eureka Anemos story finished at elemental level 20",
+   "metBy": [],
+   "links": []
+  },
+  "68667": {
+   "gate": "floor 50 of the Palace of the Dead cleared",
+   "metBy": [
+    67923
+   ],
+   "links": []
+  },
+  "68668": {
+   "gate": "floor 30 of Heaven-on-High cleared",
+   "metBy": [],
+   "links": []
+  },
+  "68689": {
+   "gate": "the Doman Enclave reconstruction at its last stage (donations)",
+   "metBy": [],
+   "links": []
+  },
+  "68730": {
+   "gate": "the blue magic Blood Drain learned",
+   "metBy": [],
+   "links": [
+    114
+   ]
+  },
+  "68731": {
+   "gate": "the blue magic Mind Blast learned",
+   "metBy": [],
+   "links": [
+    113
+   ]
+  },
+  "68732": {
+   "gate": "the blue magic Faze learned",
+   "metBy": [],
+   "links": [
+    122
+   ]
+  },
+  "68733": {
+   "gate": "the blue magic 1000 Needles learned",
+   "metBy": [],
+   "links": [
+    116
+   ]
+  },
+  "68734": {
+   "gate": "the blue magic Glower learned",
+   "metBy": [],
+   "links": [
+    123
+   ]
+  },
+  "68736": {
+   "gate": "all seven Stormblood Kamuy mounts",
+   "metBy": [],
+   "links": []
+  },
+  "69269": {
+   "gate": "the blue magic Northerlies learned",
+   "metBy": [],
+   "links": [
+    153
+   ]
+  },
+  "69270": {
+   "gate": "the blue magic Whistle learned",
+   "metBy": [],
+   "links": [
+    165
+   ]
+  },
+  "69271": {
+   "gate": "the blue magic Exuviation learned",
+   "metBy": [],
+   "links": [
+    174
+   ]
+  },
+  "69272": {
+   "gate": "the blue magic Frog Legs learned",
+   "metBy": [],
+   "links": [
+    163
+   ]
+  },
+  "69307": {
+   "gate": "My Little Chocobo done (the chocobo companion)",
+   "metBy": [
+    66236,
+    66237,
+    66238
+   ],
+   "links": [
+    17
+   ]
+  },
+  "69429": {
+   "gate": "a dragonsung tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "69430": {
+   "gate": "an augmented dragonsung tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "69481": {
+   "gate": "Resistance rank 5",
+   "metBy": [],
+   "links": []
+  },
+  "69482": {
+   "gate": "Resistance rank 6",
+   "metBy": [],
+   "links": []
+  },
+  "69483": {
+   "gate": "Resistance rank 7",
+   "metBy": [],
+   "links": []
+  },
+  "69484": {
+   "gate": "Resistance rank 8",
+   "metBy": [],
+   "links": []
+  },
+  "69485": {
+   "gate": "Resistance rank 9",
+   "metBy": [],
+   "links": []
+  },
+  "69486": {
+   "gate": "Resistance rank 9",
+   "metBy": [],
+   "links": []
+  },
+  "69487": {
+   "gate": "Resistance rank 10",
+   "metBy": [],
+   "links": []
+  },
+  "69506": {
+   "gate": "a resistance weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "69507": {
+   "gate": "an augmented resistance weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "69520": {
+   "gate": "a skybuilders' tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "69526": {
+   "gate": "the blue magic Basic Instinct learned",
+   "metBy": [],
+   "links": [
+    192
+   ]
+  },
+  "69527": {
+   "gate": "the blue magic Tingle learned",
+   "metBy": [],
+   "links": [
+    183
+   ]
+  },
+  "69528": {
+   "gate": "the blue magic Ultravibration learned",
+   "metBy": [],
+   "links": [
+    193
+   ]
+  },
+  "69529": {
+   "gate": "the blue magic Aetherial Spark learned",
+   "metBy": [],
+   "links": [
+    197
+   ]
+  },
+  "69563": {
+   "gate": "Resistance rank 15 and 700,000 mettle",
+   "metBy": [],
+   "links": []
+  },
+  "69564": {
+   "gate": "78,000 mettle amassed",
+   "metBy": [],
+   "links": []
+  },
+  "69574": {
+   "gate": "a recollection resistance weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "69576": {
+   "gate": "a Law's Order weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "69593": {
+   "gate": "all seven Shadowbringers Gwiber mounts",
+   "metBy": [],
+   "links": []
+  },
+  "69617": {
+   "gate": "the achievement A Card in the Hand",
+   "metBy": [],
+   "links": []
+  },
+  "69637": {
+   "gate": "an augmented Law's Order weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70057": {
+   "gate": "My Little Chocobo done (the chocobo companion)",
+   "metBy": [
+    66236,
+    66237,
+    66238
+   ],
+   "links": [
+    17
+   ]
+  },
+  "70181": {
+   "gate": "Island Sanctuary rank 9 with every building built (3 workshops, 2 granaries, 4 landmarks)",
+   "metBy": [],
+   "links": []
+  },
+  "70185": {
+   "gate": "note 12 of the Sil'dih Survey Record (the Sil'dihn Subterrane)",
+   "metBy": [],
+   "links": []
+  },
+  "70199": {
+   "gate": "floor 50 of the Palace of the Dead cleared",
+   "metBy": [
+    67923
+   ],
+   "links": []
+  },
+  "70200": {
+   "gate": "floor 30 of Eureka Orthos cleared",
+   "metBy": [],
+   "links": []
+  },
+  "70201": {
+   "gate": "floor 100 of Eureka Orthos cleared",
+   "metBy": [],
+   "links": []
+  },
+  "70261": {
+   "gate": "a Manderville weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70262": {
+   "gate": "a Manderville weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70265": {
+   "gate": "Island Sanctuary rank 12",
+   "metBy": [],
+   "links": []
+  },
+  "70267": {
+   "gate": "a splendorous tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70268": {
+   "gate": "an augmented splendorous tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70270": {
+   "gate": "note 12 of the Mount Rokkon Exorcism Record",
+   "metBy": [],
+   "links": []
+  },
+  "70299": {
+   "gate": "Island Sanctuary rank 15",
+   "metBy": [],
+   "links": []
+  },
+  "70304": {
+   "gate": "a crystalline tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70305": {
+   "gate": "one of Chora-Zoi's crystalline tools in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70307": {
+   "gate": "an amazing Manderville weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70308": {
+   "gate": "an amazing Manderville weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70310": {
+   "gate": "the blue magic Goblin Punch learned",
+   "metBy": [],
+   "links": [
+    206
+   ]
+  },
+  "70311": {
+   "gate": "the blue magic Schiltron learned",
+   "metBy": [],
+   "links": [
+    208
+   ]
+  },
+  "70312": {
+   "gate": "the blue magic Rehydration learned",
+   "metBy": [],
+   "links": [
+    209
+   ]
+  },
+  "70326": {
+   "gate": "note 12 of the Aloalo Conservation Record",
+   "metBy": [],
+   "links": []
+  },
+  "70331": {
+   "gate": "all seven Endwalker Lynx mounts",
+   "metBy": [],
+   "links": []
+  },
+  "70339": {
+   "gate": "a brilliant tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70340": {
+   "gate": "a Vrandtic visionary's tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70341": {
+   "gate": "a lodestar tool in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70342": {
+   "gate": "a majestic Manderville weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70343": {
+   "gate": "a majestic Manderville weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70851": {
+   "gate": "the Occult Record entry The Lost Citadel (No. 7) unlocked",
+   "metBy": [],
+   "links": [
+    509
+   ]
+  },
+  "70852": {
+   "gate": "the Occult Record entries The Vanishing Slope (No. 9), The Fell Warren (No. 13) and The Shadowed City (No. 15) unlocked",
+   "metBy": [],
+   "links": [
+    510,
+    511,
+    512
+   ]
+  },
+  "70853": {
+   "gate": "the Occult Record entry The Abandoned Ascent (No. 19) unlocked",
+   "metBy": [],
+   "links": [
+    513
+   ]
+  },
+  "70918": {
+   "gate": "a penumbrae phantom weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70941": {
+   "gate": "floor 50 of the Palace of the Dead cleared",
+   "metBy": [
+    67923
+   ],
+   "links": []
+  },
+  "70942": {
+   "gate": "stone 30 of Pilgrim's Traverse cleared",
+   "metBy": [],
+   "links": []
+  },
+  "70943": {
+   "gate": "stone 100 of Pilgrim's Traverse cleared",
+   "metBy": [],
+   "links": []
+  },
+  "70978": {
+   "gate": "note 13 of the Corvosi Folklore Record (the Merchant's Tale)",
+   "metBy": [],
+   "links": []
+  },
+  "70992": {
+   "gate": "an umbrae phantom weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "70995": {
+   "gate": "three unique final bosses of the Merchant's Tale defeated",
+   "metBy": [],
+   "links": []
+  },
+  "71005": {
+   "gate": "all seven Dawntrail Wings mounts",
+   "metBy": [],
+   "links": []
+  },
+  "71036": {
+   "gate": "25 beasts befriended as a beastmaster",
+   "metBy": [],
+   "links": []
+  },
+  "71037": {
+   "gate": "30 beasts befriended as a beastmaster",
+   "metBy": [],
+   "links": []
+  },
+  "71040": {
+   "gate": "an obscurum phantom weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "71041": {
+   "gate": "an eclipticum phantom weapon in your possession",
+   "metBy": [],
+   "links": []
+  },
+  "71054": {
+   "gate": "the Forked Tower: Magic cleared (either version)",
+   "metBy": [],
+   "links": [
+    639
+   ]
+  }
+ },
+ "gc": {
+  "66216": 2,
+  "66217": 1,
+  "66218": 3,
+  "67001": 2,
+  "67002": 1,
+  "67003": 3
+ }
+}

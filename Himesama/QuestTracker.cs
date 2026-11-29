@@ -6,7 +6,11 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
 namespace Himesama;
 
-public sealed record QuestRow(BlueQuest Quest, bool Accepted, string Missing, bool MissingMainScenario);
+public sealed record QuestRow(BlueQuest Quest, bool Accepted, string Missing, bool MissingMainScenario)
+{
+    /// <summary>Where to take it; several places when the same quest is offered in more than one city.</summary>
+    public string Where { get; set; } = Quest.Location;
+}
 
 public sealed class BucketView
 {
@@ -78,6 +82,9 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
         var open = new List<(BlueQuest Quest, List<uint> MissingQuests, List<string> MissingOther)>();
         var notDone = new HashSet<uint>();
 
+        // Quests this character will never be offered: whatever waits on one of them is not offered either.
+        var never = new HashSet<uint>();
+
         foreach (var quest in catalog.Blue)
         {
             if (IsComplete(quest.RowId))
@@ -85,16 +92,26 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
                 continue;
             }
 
+            // The class it hands out is already owned (the starting class's intro), another Grand Company's version,
+            // or the other choice of a pair was taken.
+            if ((quest.UnlocksClassIndex >= 0 && quest.UnlocksClassIndex < levels.Length && levels[quest.UnlocksClassIndex] > 0)
+                || (quest.GrandCompany != 0 && grandCompany != 0 && quest.GrandCompany != grandCompany)
+                || IsLockedOut(quest))
+            {
+                never.Add(quest.RowId);
+                continue;
+            }
+
             if (quest.Expansion > snapshot.Expansion
                 || quest.Level > BestLevel(quest.JobCategory)
                 || (quest.JobCategory1 != 0 && quest.Level1 > BestLevel(quest.JobCategory1))
-                || (quest.GrandCompany != 0 && quest.GrandCompany != grandCompany)
-                || IsLockedOut(quest))
+                || (quest.GrandCompany != 0 && quest.GrandCompany != grandCompany))
             {
                 continue;
             }
 
             var missingQuests = Missing(quest.Previous, quest.PreviousAny, IsComplete);
+            missingQuests.AddRange(quest.Extra.Where(id => !IsComplete(id) && !missingQuests.Contains(id)));
             if (missingQuests.Any(id => catalog.Info.TryGetValue(id, out var info) && info.Expansion > snapshot.Expansion))
             {
                 continue;
@@ -113,8 +130,37 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
                 }
             }
 
+            if (quest.GrandCompany != 0 && quest.GrandCompanyRank > 0)
+            {
+                var rank = player->GetGrandCompanyRank();
+                if (rank < quest.GrandCompanyRank)
+                {
+                    missingOther.Add($"Grand Company rank {quest.GrandCompanyRank} (now {rank})");
+                }
+            }
+
+            if (quest.Gate is { } gate && !GateIsMet(gate))
+            {
+                missingOther.Add(gate.Links.Length > 0 ? $"Needs: {gate.Gate}" : $"Needs: {gate.Gate} (not checked)");
+            }
+
             open.Add((quest, missingQuests, missingOther));
             notDone.Add(quest.RowId);
+        }
+
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            for (var i = open.Count - 1; i >= 0; i--)
+            {
+                if (open[i].MissingQuests.Any(never.Contains))
+                {
+                    never.Add(open[i].Quest.RowId);
+                    notDone.Remove(open[i].Quest.RowId);
+                    open.RemoveAt(i);
+                    changed = true;
+                }
+            }
         }
 
         foreach (var (quest, missingQuests, missingOther) in open)
@@ -154,11 +200,61 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
 
         foreach (var view in snapshot.Buckets.Values)
         {
+            MergeVariants(view.Available);
+            MergeVariants(view.Locked);
             view.Available.Sort(Compare);
             view.Locked.Sort(Compare);
         }
 
         this.Current = snapshot;
+    }
+
+    /// <summary>
+    /// The same quest offered in several cities (An Ill-conceived Venture: one of three, each locking the others)
+    /// is one quest to do: keep one row and list every place.
+    /// </summary>
+    private static void MergeVariants(List<QuestRow> rows)
+    {
+        var first = new Dictionary<(string, ushort), QuestRow>();
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            var key = (row.Quest.Name, row.Quest.Level);
+            if (!first.TryGetValue(key, out var kept))
+            {
+                first[key] = row;
+                continue;
+            }
+
+            if (!kept.Quest.Locks.Contains(row.Quest.RowId) || row.Accepted)
+            {
+                continue;
+            }
+
+            if (row.Quest.Location.Length > 0 && !kept.Where.Contains(row.Quest.Location, StringComparison.Ordinal))
+            {
+                kept.Where = $"{kept.Where} / {row.Quest.Location}";
+            }
+
+            rows.RemoveAt(i--);
+        }
+    }
+
+    /// <summary>A gate is passed when a quest only given past it is done, or when every unlock link it names is set.</summary>
+    private static bool GateIsMet(GameGate gate)
+    {
+        if (gate.MetBy.Any(IsComplete))
+        {
+            return true;
+        }
+
+        if (gate.Links.Length == 0)
+        {
+            return false;
+        }
+
+        var ui = UIState.Instance();
+        return ui != null && gate.Links.All(link => ui->IsUnlockLinkUnlocked(link));
     }
 
     private static int Compare(QuestRow a, QuestRow b)
