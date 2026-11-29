@@ -23,6 +23,12 @@ public sealed class BlueQuest
     public Bucket Bucket;
     public byte Expansion;
 
+    /// <summary>
+    /// A job's own quests: the job opens at a level, not with the expansion's story (Samurai and Red Mage at 50,
+    /// Gunbreaker and Dancer at 60…), so these follow the level alone.
+    /// </summary>
+    public bool IgnoresExpansion;
+
     public ushort Level;
     public uint JobCategory;
     public ushort Level1;
@@ -82,6 +88,9 @@ public sealed class QuestCatalog
     // JournalCategory rows of the "Class & Job Quests" section that belong to crafters and gatherers:
     // Disciple of the Hand, Disciple of the Land, Crystalline Mean, Studium, Wachumeqimeqi.
     private static readonly HashSet<uint> CraftCategories = [88, 89, 90, 91, 92];
+
+    // "Disciple of War Job Quests" and "Disciple of Magic Job Quests".
+    private static readonly HashSet<uint> JobCategories = [93, 94];
 
     public List<BlueQuest> Blue { get; } = [];
     public Dictionary<uint, BlueQuest> BlueById { get; } = [];
@@ -195,6 +204,7 @@ public sealed class QuestCatalog
             }
 
             entry.Bucket = catalog.BucketOf(in quest, category);
+            entry.IgnoresExpansion = category is { } filed && JobCategories.Contains(filed.RowId);
             ReadLocation(in quest, entry);
             foreach (var instance in quest.InstanceContent)
             {
@@ -251,6 +261,9 @@ public sealed class QuestCatalog
                 {
                     lead.Bucket = quest.Bucket;
                 }
+
+                // "So You Want to Be a Machinist" opens with the job it leads to.
+                lead.IgnoresExpansion |= quest.IgnoresExpansion;
 
                 // "So You Want to Be a Carpenter" names no class itself; "Way of the Carpenter" after it does.
                 // The other way round for the combat classes: the intro names the class, the "Way of" does not.

@@ -102,7 +102,7 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
                 continue;
             }
 
-            if (quest.Expansion > snapshot.Expansion
+            if ((quest.Expansion > snapshot.Expansion && !quest.IgnoresExpansion)
                 || quest.Level > BestLevel(quest.JobCategory)
                 || (quest.JobCategory1 != 0 && quest.Level1 > BestLevel(quest.JobCategory1))
                 || (quest.GrandCompany != 0 && quest.GrandCompany != grandCompany))
@@ -112,7 +112,8 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
 
             var missingQuests = Missing(quest.Previous, quest.PreviousAny, IsComplete);
             missingQuests.AddRange(quest.Extra.Where(id => !IsComplete(id) && !missingQuests.Contains(id)));
-            if (missingQuests.Any(id => catalog.Info.TryGetValue(id, out var info) && info.Expansion > snapshot.Expansion))
+            if (missingQuests.Any(id => catalog.Info.TryGetValue(id, out var info) && info.Expansion > snapshot.Expansion
+                && !(catalog.BlueById.TryGetValue(id, out var lead) && lead.IgnoresExpansion)))
             {
                 continue;
             }

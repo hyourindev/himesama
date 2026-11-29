@@ -8,6 +8,9 @@ Blue quests are the feature unlock quests (the blue "+" marker). Himesama lists 
 - **inside the expansion you are playing** — at level 53 in the A Realm Reborn patches you see no Heavensward quests,
 - **not done yet**,
 
+(a job's own quests are the exception to the expansion rule: Samurai and Red Mage open at level 50, Gunbreaker and
+Dancer at 60, and so on, whatever the story says, so they follow the level alone)
+
 split into three tabs:
 
 | Tab | What is in it |
