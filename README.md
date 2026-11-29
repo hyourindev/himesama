@@ -31,7 +31,8 @@ Click a quest to flag its quest giver on the map. The total is also shown in the
 
 - `/himesama` or `/hime` opens the window.
 - **Expansion** follows your main scenario by default; pick one by hand if you want to look ahead.
-- **Hide chain follow-ups** hides locked quests that only wait for another blue quest already on the list.
+- Only the blue icons you can see right now are listed, accepted ones included. The next quest of a chain
+  (Hildibrand, a job's quests) appears once the one before it is done.
 
 ## Install
 

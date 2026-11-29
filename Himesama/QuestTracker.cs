@@ -26,7 +26,6 @@ public sealed class Snapshot
     public bool ExpansionIsAuto;
     public uint CurrentJob;
     public int CurrentLevel;
-    public int HiddenFollowUps;
     public Dictionary<Bucket, BucketView> Buckets { get; } = new()
     {
         [Bucket.Unlocks] = new BucketView(),
@@ -174,10 +173,10 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
                 continue;
             }
 
-            // The next step of a chain already on the list: doing the first quest leads straight to it.
-            if (config.HideChainFollowUps && missingQuests.Any(notDone.Contains))
+            // A later step of a chain already on the list has no blue icon yet: it shows up here by itself
+            // once the quest before it is done.
+            if (missingQuests.Any(notDone.Contains))
             {
-                snapshot.HiddenFollowUps++;
                 continue;
             }
 

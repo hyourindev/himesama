@@ -89,20 +89,6 @@ public sealed class MainWindow : Window
 
         ImGui.SetNextItemWidth(200 * ImGui.GetIO().FontGlobalScale);
         ImGui.InputTextWithHint("##filter", "Filter by name, category, place", ref this.filter, 64);
-        ImGui.SameLine();
-        var hide = this.config.HideChainFollowUps;
-        if (ImGui.Checkbox("Hide chain follow-ups", ref hide))
-        {
-            this.config.HideChainFollowUps = hide;
-            this.config.Save();
-            Plugin.RequestRefresh();
-        }
-
-        if (ImGui.IsItemHovered())
-        {
-            ImGui.SetTooltip("Hides locked quests that only wait for another blue quest already on the list.\n"
-                + $"Hidden right now: {snapshot.HiddenFollowUps}");
-        }
 
         ImGui.SameLine();
         var bar = this.config.ShowInServerBar;
