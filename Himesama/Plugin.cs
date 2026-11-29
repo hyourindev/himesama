@@ -129,6 +129,7 @@ public sealed class Plugin : IDalamudPlugin
         var jobs = snapshot.Buckets[Bucket.Jobs].Available.Count;
         var craft = snapshot.Buckets[Bucket.Craft].Available.Count;
         this.barEntry.Text = $"Blue {snapshot.TotalAvailable}";
-        this.barEntry.Tooltip = $"Blue quests available\nUnlocks {unlocks}  |  Jobs {jobs}  |  Craft {craft}\nClick to open";
+        var saucer = snapshot.Buckets[Bucket.GoldSaucer].Available.Count;
+        this.barEntry.Tooltip = $"Blue quests available\nUnlocks {unlocks}  |  Jobs {jobs}  |  Craft {craft}  |  Gold Saucer {saucer}\nClick to open";
     }
 }

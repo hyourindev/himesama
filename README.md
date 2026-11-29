@@ -11,13 +11,14 @@ Blue quests are the feature unlock quests (the blue "+" marker). Himesama lists 
 (a job's own quests are the exception to the expansion rule: Samurai and Red Mage open at level 50, Gunbreaker and
 Dancer at 60, and so on, whatever the story says, so they follow the level alone)
 
-split into three tabs:
+split into four tabs:
 
 | Tab | What is in it |
 | --- | --- |
-| **Unlocks** | Dungeons, trials, raids, aether currents, levequests, sightseeing, allied societies, the Gold Saucer… |
+| **Unlocks** | Dungeons, trials, raids, aether currents, levequests, sightseeing, allied societies… |
 | **Jobs** | Class, job and role quests of the combat jobs, and the quests that unlock a new job |
 | **Craft** | Everything for Disciples of the Hand and Land |
+| **Gold Saucer** | The quests of the Gold Saucer and Chocobo Square (Triple Triad, chocobo racing, Cactpot, mahjong…) |
 
 Each tab has two lists:
 

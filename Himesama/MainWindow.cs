@@ -54,6 +54,7 @@ public sealed class MainWindow : Window
         this.DrawTab("Unlocks", snapshot.Buckets[Bucket.Unlocks]);
         this.DrawTab("Jobs", snapshot.Buckets[Bucket.Jobs]);
         this.DrawTab("Craft", snapshot.Buckets[Bucket.Craft]);
+        this.DrawTab("Gold Saucer", snapshot.Buckets[Bucket.GoldSaucer]);
         ImGui.EndTabBar();
     }
 

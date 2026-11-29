@@ -31,6 +31,7 @@ public sealed class Snapshot
         [Bucket.Unlocks] = new BucketView(),
         [Bucket.Jobs] = new BucketView(),
         [Bucket.Craft] = new BucketView(),
+        [Bucket.GoldSaucer] = new BucketView(),
     };
 
     public int TotalAvailable => this.Buckets.Values.Sum(b => b.Available.Count);

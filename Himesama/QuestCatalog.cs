@@ -12,6 +12,7 @@ public enum Bucket
     Unlocks,
     Jobs,
     Craft,
+    GoldSaucer,
 }
 
 /// <summary>One blue quest, read once from the game sheets.</summary>
@@ -88,6 +89,12 @@ public sealed class QuestCatalog
     // JournalCategory rows of the "Class & Job Quests" section that belong to crafters and gatherers:
     // Disciple of the Hand, Disciple of the Land, Crystalline Mean, Studium, Wachumeqimeqi.
     private static readonly HashSet<uint> CraftCategories = [88, 89, 90, 91, 92];
+
+    // The Gold Saucer and Chocobo Square (TerritoryType rows).
+    private static readonly HashSet<uint> GoldSaucerTerritories = [144, 388];
+
+    // "It Could Happen to You": starts in Ul'dah, but it is the way into the Gold Saucer.
+    private const uint GoldSaucerEntrance = 65970;
 
     // "Disciple of War Job Quests" and "Disciple of Magic Job Quests".
     private static readonly HashSet<uint> JobCategories = [93, 94];
@@ -206,6 +213,11 @@ public sealed class QuestCatalog
             entry.Bucket = catalog.BucketOf(in quest, category);
             entry.IgnoresExpansion = category is { } filed && JobCategories.Contains(filed.RowId);
             ReadLocation(in quest, entry);
+            if (entry.Bucket == Bucket.Unlocks && (GoldSaucerTerritories.Contains(entry.Territory) || entry.RowId == GoldSaucerEntrance))
+            {
+                entry.Bucket = Bucket.GoldSaucer;
+            }
+
             foreach (var instance in quest.InstanceContent)
             {
                 if (instance.RowId != 0 && !catalog.InstanceNames.ContainsKey(instance.RowId))
@@ -252,7 +264,7 @@ public sealed class QuestCatalog
 
             foreach (var previous in quest.Previous)
             {
-                if (!this.BlueById.TryGetValue(previous, out var lead) || lead.Category.Length != 0)
+                if (quest.Bucket == Bucket.GoldSaucer || !this.BlueById.TryGetValue(previous, out var lead) || lead.Category.Length != 0)
                 {
                     continue;
                 }
