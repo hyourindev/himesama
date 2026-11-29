@@ -19,12 +19,7 @@ split into three tabs:
 | **Jobs** | Class, job and role quests of the combat jobs, and the quests that unlock a new job |
 | **Craft** | Everything for Disciples of the Hand and Land |
 
-A fourth tab, **Relics**, follows the relic weapons (Zodiac, Anima, Resistance, Manderville, Phantom) and the
-Splendorous tools: the quest chain of each series ("step 3 of 13", with the next quest) and, for every job, the stage
-its weapon has reached ("2 / 8") with the weapon's name. A stage is read from the weapon you carry and remembered
-afterwards; weapons that only ever sat in the glamour dresser or on a retainer are not seen.
-
-Each quest tab has two lists:
+Each tab has two lists:
 
 - **Available now** — you can go and accept it.
 - **Needs unlock** — your level is fine, but something is missing: a main scenario quest (shown in gold as `MSQ: …`),

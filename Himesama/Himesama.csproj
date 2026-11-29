@@ -1,7 +1,7 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
   <PropertyGroup>
-    <Version>0.2.0.0</Version>
+    <Version>0.1.3.0</Version>
     <Author>hyourindev</Author>
     <Name>Himesama</Name>
     <Punchline>The blue quests you can do right now, and the ones one step away.</Punchline>

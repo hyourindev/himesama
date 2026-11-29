@@ -104,10 +104,6 @@ public sealed class QuestCatalog
     private readonly HashSet<uint> craftOnlyCategories = [];
     private readonly Dictionary<uint, bool> jobIsCraft = [];
     private readonly Dictionary<uint, int> baseClassIndex = [];
-    private readonly Dictionary<uint, uint[]> categoryJobs = [];
-
-    /// <summary>The ClassJob rows a ClassJobCategory holds.</summary>
-    public uint[] JobsOf(uint jobCategory) => this.categoryJobs.TryGetValue(jobCategory, out var jobs) ? jobs : [];
 
     public int[] ExpIndexesOf(uint jobCategory) =>
         this.categoryExpIndexes.TryGetValue(jobCategory, out var indexes) ? indexes : [];
@@ -310,7 +306,6 @@ public sealed class QuestCatalog
         foreach (var row in categories)
         {
             var indexes = new HashSet<int>();
-            var members = new List<uint>();
             var any = false;
             var allCraft = true;
             foreach (var job in jobs)
@@ -322,7 +317,6 @@ public sealed class QuestCatalog
                 }
 
                 any = true;
-                members.Add(job.RowId);
                 allCraft &= this.jobIsCraft[job.RowId];
                 if (job.ExpArrayIndex >= 0)
                 {
@@ -331,7 +325,6 @@ public sealed class QuestCatalog
             }
 
             this.categoryExpIndexes[row.RowId] = [.. indexes];
-            this.categoryJobs[row.RowId] = [.. members];
             if (any && allCraft)
             {
                 this.craftOnlyCategories.Add(row.RowId);
@@ -364,6 +357,6 @@ public sealed class QuestCatalog
         refs.Where(r => r.RowId != 0).Select(r => r.RowId).Distinct().ToArray();
 
     /// <summary>Quest names carry a private-use glyph in front (the journal icon); drop it.</summary>
-    internal static string Clean(string text) =>
+    private static string Clean(string text) =>
         string.Concat(text.Where(c => c is < '' or > '')).Trim();
 }
