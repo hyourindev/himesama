@@ -16,14 +16,16 @@ public sealed class MainWindow : Window
 
     private readonly QuestCatalog catalog;
     private readonly QuestTracker tracker;
+    private readonly RelicTracker relics;
     private readonly Configuration config;
     private string filter = string.Empty;
 
-    public MainWindow(QuestCatalog catalog, QuestTracker tracker, Configuration config)
+    public MainWindow(QuestCatalog catalog, QuestTracker tracker, RelicTracker relics, Configuration config)
         : base("Himesama - Blue Quests###HimesamaMain")
     {
         this.catalog = catalog;
         this.tracker = tracker;
+        this.relics = relics;
         this.config = config;
         this.Size = new Vector2(720, 520);
         this.SizeCondition = ImGuiCond.FirstUseEver;
@@ -54,6 +56,7 @@ public sealed class MainWindow : Window
         this.DrawTab("Unlocks", snapshot.Buckets[Bucket.Unlocks]);
         this.DrawTab("Jobs", snapshot.Buckets[Bucket.Jobs]);
         this.DrawTab("Craft", snapshot.Buckets[Bucket.Craft]);
+        this.DrawRelics(snapshot);
         ImGui.EndTabBar();
     }
 
@@ -140,6 +143,121 @@ public sealed class MainWindow : Window
 
         ImGui.EndChild();
         ImGui.EndTabItem();
+    }
+
+    public override void OnOpen() => Plugin.RequestRefresh();
+
+    private void DrawRelics(Snapshot snapshot)
+    {
+        if (!ImGui.BeginTabItem("Relics"))
+        {
+            return;
+        }
+
+        if (ImGui.BeginChild("##scrollRelics"))
+        {
+            var views = this.relics.Current;
+            if (views.Count == 0)
+            {
+                ImGui.TextColored(Dim, "Reading your relics...");
+            }
+
+            foreach (var view in views)
+            {
+                var series = view.Series;
+                var started = view.StepsDone > 0 || view.Jobs.Exists(j => j.Stage > 0);
+                var header = $"{series.Name}  (Lv {series.Level})  -  quests {view.StepsDone}/{series.Chain.Count}###relic{series.Genre}";
+                var flags = started ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None;
+                if (!ImGui.CollapsingHeader(header, flags))
+                {
+                    continue;
+                }
+
+                ImGui.Indent();
+                if (view.StepsDone >= series.Chain.Count)
+                {
+                    ImGui.TextColored(Blue, "Quest chain complete");
+                }
+                else
+                {
+                    ImGui.TextUnformatted($"Quest chain: step {view.StepsDone + 1} of {series.Chain.Count}");
+                    ImGui.SameLine();
+                    ImGui.TextColored(Gold, $"next: {view.NextStep}");
+                }
+
+                if (ImGui.TreeNode($"All {series.Chain.Count} steps###steps{series.Genre}"))
+                {
+                    for (var i = 0; i < series.Chain.Count; i++)
+                    {
+                        var done = view.StepDone[i];
+                        ImGui.TextColored(done ? Dim : Blue, $"{(done ? "[x]" : "[  ]")} {i + 1}. {series.Chain[i].Name}");
+                    }
+
+                    ImGui.TreePop();
+                }
+
+                this.DrawRelicJobs(view);
+                ImGui.Unindent();
+                ImGui.Spacing();
+            }
+
+            ImGui.TextColored(Dim, "A stage is read from the weapon you carry (equipped, Armoury Chest, inventory, saddlebag)\n"
+                + "and remembered afterwards. Weapons only in the glamour dresser or on a retainer are not seen.");
+        }
+
+        ImGui.EndChild();
+        ImGui.EndTabItem();
+    }
+
+    private void DrawRelicJobs(RelicSeriesView view)
+    {
+        if (view.Jobs.Count == 0)
+        {
+            ImGui.TextColored(Dim, $"No job at level {view.Series.Level} yet.");
+            return;
+        }
+
+        const ImGuiTableFlags flags = ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.SizingStretchProp;
+        if (!ImGui.BeginTable($"##jobs{view.Series.Genre}", 4, flags))
+        {
+            return;
+        }
+
+        var scale = ImGui.GetIO().FontGlobalScale;
+        ImGui.TableSetupColumn("Job", ImGuiTableColumnFlags.WidthFixed, 70 * scale);
+        ImGui.TableSetupColumn("Stage", ImGuiTableColumnFlags.WidthFixed, 60 * scale);
+        ImGui.TableSetupColumn("Progress", ImGuiTableColumnFlags.WidthStretch, 2f);
+        ImGui.TableSetupColumn("Weapon", ImGuiTableColumnFlags.WidthStretch, 3f);
+        ImGui.TableHeadersRow();
+
+        foreach (var job in view.Jobs)
+        {
+            if (this.filter.Length > 0
+                && !job.Job.Contains(this.filter, StringComparison.OrdinalIgnoreCase)
+                && !job.Weapon.Contains(this.filter, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted($"{job.Job} {job.Level}");
+            ImGui.TableNextColumn();
+            ImGui.TextColored(job.Stage >= job.Stages ? Gold : job.Stage > 0 ? Blue : Dim, $"{job.Stage} / {job.Stages}");
+            ImGui.TableNextColumn();
+            ImGui.ProgressBar(job.Stages == 0 ? 0f : (float)job.Stage / job.Stages, new Vector2(-1, 0), string.Empty);
+            ImGui.TableNextColumn();
+            if (job.Stage == 0)
+            {
+                ImGui.TextColored(Dim, "not started");
+            }
+            else
+            {
+                ImGui.TextUnformatted(job.HeldNow ? job.Weapon : $"{job.Weapon} (seen before)");
+            }
+        }
+
+        ImGui.EndTable();
     }
 
     private void DrawTable(string id, List<QuestRow> rows, bool locked)

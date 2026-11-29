@@ -28,6 +28,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private readonly Configuration config;
     private readonly QuestTracker tracker;
+    private readonly RelicTracker relics;
     private readonly WindowSystem windows = new("Himesama");
     private readonly MainWindow mainWindow;
     private readonly IDtrBarEntry? barEntry;
@@ -40,7 +41,8 @@ public sealed class Plugin : IDalamudPlugin
         Log.Information("Himesama: {Blue} blue quests, {Msq} main scenario quests", catalog.Blue.Count, catalog.MainScenario.Count);
 
         this.tracker = new QuestTracker(catalog, this.config);
-        this.mainWindow = new MainWindow(catalog, this.tracker, this.config);
+        this.relics = new RelicTracker(RelicCatalog.Load(Data.Excel, Data.Language.ToLumina(), catalog), this.config);
+        this.mainWindow = new MainWindow(catalog, this.tracker, this.relics, this.config);
         this.windows.AddWindow(this.mainWindow);
 
         var info = new CommandInfo(this.OnCommand) { HelpMessage = "Open the blue quest list." };
@@ -97,10 +99,17 @@ public sealed class Plugin : IDalamudPlugin
             if (ClientState.IsLoggedIn)
             {
                 this.tracker.Refresh();
+
+                // The relic table is only read while the window is open.
+                if (this.mainWindow.IsOpen)
+                {
+                    this.relics.Refresh();
+                }
             }
             else if (this.tracker.Current.Ready)
             {
                 this.tracker.Reset();
+                this.relics.Reset();
             }
         }
         catch (Exception ex)
