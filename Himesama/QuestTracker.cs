@@ -79,6 +79,16 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
         }
 
         var grandCompany = player->GrandCompany;
+
+        // The retainer list only arrives at a summoning bell: remember the character once it has been seen.
+        var contentId = player->ContentId;
+        var retainers = RetainerManager.Instance();
+        if (retainers != null && retainers->IsReady && retainers->GetRetainerCount() > 0 && config.HasRetainer.Add(contentId))
+        {
+            config.Save();
+        }
+
+        var hasRetainer = config.HasRetainer.Contains(contentId);
         var open = new List<(BlueQuest Quest, List<uint> MissingQuests, List<string> MissingOther)>();
         var notDone = new HashSet<uint>();
 
@@ -123,12 +133,22 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
                 .ToList();
             if (quest.Society != 0 && quest.SocietyRank > 0)
             {
+                // The story quest of a rank is offered once the rank's reputation is full; until then there is
+                // no icon, and dailies are the only way there: not listed at all.
                 var reputation = questManager->GetBeastReputationById(quest.Society);
                 var rank = reputation == null ? 0 : reputation->Rank & 0x7F;
-                if (rank < quest.SocietyRank)
+                var value = reputation == null ? 0 : reputation->Value;
+                if (rank < quest.SocietyRank
+                    || (rank == quest.SocietyRank && value < catalog.ReputationToFill.GetValueOrDefault(quest.SocietyRank)))
                 {
-                    missingOther.Add($"Reputation rank {quest.SocietyRank} (now {rank})");
+                    never.Add(quest.RowId);
+                    continue;
                 }
+            }
+
+            if (quest.NeedsRetainer && !hasRetainer)
+            {
+                missingOther.Add("Hire a retainer (then open a summoning bell once)");
             }
 
             if (quest.GrandCompany != 0 && quest.GrandCompanyRank > 0)

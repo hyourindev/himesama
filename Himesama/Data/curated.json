@@ -1,5 +1,5 @@
 {
- "note": "Hand-checked facts the game sheets do not hold. Taken from Tsukimichi (https://github.com/xenofei/Tsukimichi, MIT, Copyright (c) 2026 Michiru Tsukikage): retired_quests.json, extra_prerequisites.json, game_gates.json and path_choices.json, reduced to the fields Himesama reads. Himesama adds: Open and Inviting (69566) needs It Could Happen to You (65970), the quest that opens the Gold Saucer where it is given.",
+ "note": "Hand-checked facts the game sheets do not hold. Taken from Tsukimichi (https://github.com/xenofei/Tsukimichi, MIT, Copyright (c) 2026 Michiru Tsukikage): retired_quests.json, extra_prerequisites.json, game_gates.json and path_choices.json, reduced to the fields Himesama reads. Himesama adds: Open and Inviting (69566) needs It Could Happen to You (65970), the quest that opens the Gold Saucer where it is given; An Ill-conceived Venture (66968-66970) needs The Scions of the Seventh Dawn (66045), the quest that opens retainers.",
  "retired": [
   66023,
   66033,
@@ -156,6 +156,15 @@
   ],
   "70544": [
    70469
+  ],
+  "66968": [
+   66045
+  ],
+  "66969": [
+   66045
+  ],
+  "66970": [
+   66045
   ],
   "69566": [
    65970

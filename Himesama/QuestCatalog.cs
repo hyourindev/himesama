@@ -50,6 +50,9 @@ public sealed class BlueQuest
     /// <summary>Quests the game also wants done that the sheet does not list (curated).</summary>
     public uint[] Extra = [];
 
+    /// <summary>Only offered to a character with a retainer hired (An Ill-conceived Venture).</summary>
+    public bool NeedsRetainer;
+
     /// <summary>A check the game runs that no sheet records; null for almost every quest.</summary>
     public GameGate? Gate;
 
@@ -93,6 +96,9 @@ public sealed class QuestCatalog
     // The Gold Saucer and Chocobo Square (TerritoryType rows).
     private static readonly HashSet<uint> GoldSaucerTerritories = [144, 388];
 
+    // "An Ill-conceived Venture", one row per city.
+    private static readonly HashSet<uint> RetainerQuests = [66968, 66969, 66970];
+
     // "It Could Happen to You": starts in Ul'dah, but it is the way into the Gold Saucer.
     private const uint GoldSaucerEntrance = 65970;
 
@@ -105,6 +111,9 @@ public sealed class QuestCatalog
     public List<(uint RowId, byte Expansion, uint[] Previous, bool PreviousAny)> MainScenario { get; } = [];
     public string[] ExpansionNames { get; private set; } = [];
     public Dictionary<uint, string> InstanceNames { get; } = [];
+
+    /// <summary>Allied society rank -> the reputation that fills it (the rank's story quest is offered then).</summary>
+    public Dictionary<byte, ushort> ReputationToFill { get; } = [];
 
     /// <summary>ClassJobCategory row -> the exp array indexes of its jobs (what the level lookup needs).</summary>
     private readonly Dictionary<uint, int[]> categoryExpIndexes = [];
@@ -122,6 +131,11 @@ public sealed class QuestCatalog
         var retired = curated.Retired.ToHashSet();
         catalog.ReadJobs(excel, language);
         catalog.ExpansionNames = excel.GetSheet<ExVersion>(language).Select(e => e.Name.ExtractText()).ToArray();
+
+        foreach (var rank in excel.GetSheet<BeastReputationRank>(language))
+        {
+            catalog.ReputationToFill[(byte)rank.RowId] = rank.RequiredReputation;
+        }
 
         var quests = excel.GetSheet<Quest>(language);
         foreach (var quest in quests)
@@ -192,6 +206,7 @@ public sealed class QuestCatalog
                 Extra = curated.Extra.GetValueOrDefault(quest.RowId, []),
                 Gate = curated.Gates.GetValueOrDefault(quest.RowId),
                 UnlocksJob = quest.ClassJobUnlock.RowId,
+                NeedsRetainer = RetainerQuests.Contains(quest.RowId),
             };
 
             if (entry.GrandCompany == 0 && curated.Gc.TryGetValue(quest.RowId, out var company))
