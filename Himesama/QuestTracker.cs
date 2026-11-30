@@ -119,7 +119,7 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
             }
 
             var missingOther = Missing(quest.Instances, quest.InstancesAny, UIState.IsInstanceContentCompleted)
-                .Select(id => $"Duty: {catalog.InstanceNames.GetValueOrDefault(id, $"#{id}")}")
+                .Select(id => $"Clear once: {catalog.InstanceNames.GetValueOrDefault(id, $"#{id}")}")
                 .ToList();
             if (quest.Society != 0 && quest.SocietyRank > 0)
             {

@@ -181,9 +181,9 @@ public sealed class QuestCatalog
                 PreviousAny = quest.PreviousQuestJoin == 2,
                 Locks = NonZero(quest.QuestLock),
                 LocksAny = quest.QuestLockJoin != 1,
-                // Only a quest that opens a duty of its own asks for another one cleared first; elsewhere this column
-                // names the duty the quest itself opens (For Keep's Sake -> Amdapor Keep).
-                Instances = quest.InstanceContentUnlock.RowId == 0 ? [] : quest.InstanceContent.Where(i => i.RowId != 0).Select(i => i.RowId).ToArray(),
+                // Duties to clear once before the quest is offered: the normal dungeon before the quest of its hard
+                // mode (The Wrath of Qarn -> the Sunken Temple of Qarn), the last turn before the closing quest.
+                Instances = quest.InstanceContent.Where(i => i.RowId != 0).Select(i => i.RowId).Distinct().ToArray(),
                 InstancesAny = quest.InstanceContentJoin == 2,
                 GrandCompany = (byte)quest.GrandCompany.RowId,
                 GrandCompanyRank = (byte)quest.GrandCompanyRank.RowId,
