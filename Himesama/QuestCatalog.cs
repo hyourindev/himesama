@@ -21,6 +21,9 @@ public sealed class BlueQuest
     public uint RowId;
     public string Name = string.Empty;
     public string Category = string.Empty;
+
+    /// <summary>JournalCategory row; 0 when the quest is filed nowhere.</summary>
+    public uint JournalCategory;
     public Bucket Bucket;
     public byte Expansion;
 
@@ -95,6 +98,12 @@ public sealed class QuestCatalog
 
     // The Gold Saucer and Chocobo Square (TerritoryType rows).
     private static readonly HashSet<uint> GoldSaucerTerritories = [144, 388];
+
+    private const uint DiscipleOfTheHand = 33;
+
+    // "Melding Materia Muchly": the sheet says any class at 25, the game asks for a Disciple of the Hand at 19.
+    private const uint MateriaMelding = 66176;
+    private const ushort MateriaMeldingLevel = 19;
 
     // "An Ill-conceived Venture", one row per city.
     private static readonly HashSet<uint> RetainerQuests = [66968, 66969, 66970];
@@ -225,7 +234,14 @@ public sealed class QuestCatalog
                 entry.SocietyName = Clean(quest.BeastTribe.ValueNullable?.Name.ExtractText() ?? string.Empty);
             }
 
-            entry.Bucket = catalog.BucketOf(in quest, category);
+            entry.JournalCategory = category?.RowId ?? 0;
+            if (entry.RowId == MateriaMelding)
+            {
+                entry.JobCategory = DiscipleOfTheHand;
+                entry.Level = MateriaMeldingLevel;
+            }
+
+            entry.Bucket = entry.RowId == MateriaMelding ? Bucket.Craft : catalog.BucketOf(in quest, category);
             entry.IgnoresExpansion = category is { } filed && JobCategories.Contains(filed.RowId);
             ReadLocation(in quest, entry);
             if (entry.Bucket == Bucket.Unlocks && (GoldSaucerTerritories.Contains(entry.Territory) || entry.RowId == GoldSaucerEntrance))
@@ -247,6 +263,7 @@ public sealed class QuestCatalog
         }
 
         catalog.InheritBuckets();
+        catalog.FollowCraftSocieties();
         return catalog;
     }
 
@@ -312,6 +329,28 @@ public sealed class QuestCatalog
             if (quest.UnlocksJob != 0 && this.baseClassIndex.TryGetValue(quest.UnlocksJob, out var index))
             {
                 quest.UnlocksClassIndex = index;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The quest that introduces a crafting or gathering society ("A Bad Bladder" for the Ixal) is open to every class
+    /// on the sheet, but the game gives it to the same crafters and gatherers as the society's other quests.
+    /// </summary>
+    private void FollowCraftSocieties()
+    {
+        var societies = this.Blue
+            .Where(q => q.Society != 0 && q.JournalCategory != 0 && this.craftOnlyCategories.Contains(q.JobCategory))
+            .GroupBy(q => q.JournalCategory)
+            .ToDictionary(g => g.Key, g => g.MinBy(q => q.Level)!);
+
+        foreach (var quest in this.Blue)
+        {
+            if (quest.JobCategory == AllClasses && quest.Society == 0 && societies.TryGetValue(quest.JournalCategory, out var member))
+            {
+                quest.JobCategory = member.JobCategory;
+                quest.Level = Math.Max(quest.Level, member.Level);
+                quest.Bucket = Bucket.Craft;
             }
         }
     }
