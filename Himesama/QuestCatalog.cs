@@ -118,6 +118,9 @@ public sealed class QuestCatalog
     public Dictionary<uint, BlueQuest> BlueById { get; } = [];
     public Dictionary<uint, QuestInfo> Info { get; } = [];
     public List<(uint RowId, byte Expansion, uint[] Previous, bool PreviousAny)> MainScenario { get; } = [];
+
+    /// <summary>Main scenario quest -> the level it asks for.</summary>
+    public Dictionary<uint, ushort> MainScenarioLevel { get; } = [];
     public string[] ExpansionNames { get; private set; } = [];
     public Dictionary<uint, string> InstanceNames { get; } = [];
 
@@ -161,6 +164,7 @@ public sealed class QuestCatalog
             if (icon == MainScenarioIcon)
             {
                 catalog.MainScenario.Add((quest.RowId, expansion, NonZero(quest.PreviousQuest), quest.PreviousQuestJoin == 2));
+                catalog.MainScenarioLevel[quest.RowId] = quest.ClassJobLevel.Count > 0 ? quest.ClassJobLevel[0] : (ushort)0;
                 continue;
             }
 

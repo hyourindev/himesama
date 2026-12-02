@@ -3,8 +3,8 @@
     "Author": "hyourindev",
     "Name": "Himesama",
     "InternalName": "Himesama",
-    "AssemblyVersion": "0.2.5.0",
-    "TestingAssemblyVersion": "0.2.5.0",
+    "AssemblyVersion": "0.2.6.0",
+    "TestingAssemblyVersion": "0.2.6.0",
     "Punchline": "The blue quests you can do right now, and the ones one step away.",
     "Description": "Counts and lists the blue (feature unlock) quests at or under your level, limited to the expansion you are currently playing. Split into Unlocks, Jobs and Craft, with the quests that are still locked and what they are missing (for example a main scenario quest). Local only: no network code.",
     "ApplicableVersion": "any",
@@ -14,9 +14,9 @@
     "IsHide": false,
     "IsTestingExclusive": false,
     "DownloadCount": 0,
-    "LastUpdate": 1795996800,
-    "DownloadLinkInstall": "https://github.com/hyourindev/himesama/releases/download/v0.2.5/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/hyourindev/himesama/releases/download/v0.2.5/latest.zip",
-    "DownloadLinkTesting": "https://github.com/hyourindev/himesama/releases/download/v0.2.5/latest.zip"
+    "LastUpdate": 1796184982,
+    "DownloadLinkInstall": "https://github.com/hyourindev/himesama/releases/download/v0.2.6/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/hyourindev/himesama/releases/download/v0.2.6/latest.zip",
+    "DownloadLinkTesting": "https://github.com/hyourindev/himesama/releases/download/v0.2.6/latest.zip"
   }
 ]

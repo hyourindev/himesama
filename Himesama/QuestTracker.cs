@@ -89,6 +89,19 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
         }
 
         var hasRetainer = config.HasRetainer.Contains(contentId);
+
+        // The story is one line and its levels only go up: a main scenario quest still undone below the level of
+        // one that is done belongs to another starting city, and will never be offered.
+        var storyLevel = 0;
+        foreach (var (id, level) in catalog.MainScenarioLevel)
+        {
+            if (level > storyLevel && IsComplete(id))
+            {
+                storyLevel = level;
+            }
+        }
+
+        bool OtherCity(uint id) => catalog.MainScenarioLevel.TryGetValue(id, out var level) && level < storyLevel;
         var open = new List<(BlueQuest Quest, List<uint> MissingQuests, List<string> MissingOther)>();
         var notDone = new HashSet<uint>();
 
@@ -122,6 +135,13 @@ public sealed unsafe class QuestTracker(QuestCatalog catalog, Configuration conf
 
             var missingQuests = Missing(quest.Previous, quest.PreviousAny, IsComplete);
             missingQuests.AddRange(quest.Extra.Where(id => !IsComplete(id) && !missingQuests.Contains(id)));
+            // Behind another city's opening story (Leves of Bentbranch for a character who started in Ul'dah).
+            if (missingQuests.Count > 0 && (quest.PreviousAny ? missingQuests.All(OtherCity) : missingQuests.Any(OtherCity)))
+            {
+                never.Add(quest.RowId);
+                continue;
+            }
+
             if (missingQuests.Any(id => catalog.Info.TryGetValue(id, out var info) && info.Expansion > snapshot.Expansion
                 && !(catalog.BlueById.TryGetValue(id, out var lead) && lead.IgnoresExpansion)))
             {
